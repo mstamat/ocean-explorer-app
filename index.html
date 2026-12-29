@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#073b5c">
+<title>Ocean Explorer | Ψηφιακός Θαλασσοπόρος</title>
+<style>
+:root{--navy:#073b5c;--blue:#087e9b;--teal:#16a6a1;--sand:#f4efe4;--ink:#173344;--muted:#627986;--line:#dce8e8;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f7f6;color:var(--ink);font:16px/1.5 'Segoe UI',Arial,sans-serif}
+.app{max-width:760px;margin:auto;min-height:100vh;background:white;box-shadow:0 0 40px #073b5c0d}
+.hero{background:linear-gradient(135deg,#073b5c,#087e9b 65%,#16a6a1);color:white;padding:27px 24px 25px;position:relative;overflow:hidden}
+.hero:after{content:'〰';position:absolute;right:18px;bottom:-49px;font-size:150px;opacity:.13;transform:rotate(-10deg)}
+.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.82;font-weight:700}
+.hero h1{font-size:clamp(26px,6vw,38px);line-height:1.1;margin:8px 0}
+.hero p{max-width:500px;margin:0;color:#e1f5f4}
+.content{padding:22px 20px 32px}
+.step-label{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 9px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.mode{border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);padding:13px;text-align:left;cursor:pointer;min-height:76px;transition:.18s}
+.mode strong{display:block;font-size:15px}.mode span{font-size:12px;color:var(--muted)}
+.mode.active{border-color:var(--teal);background:#eaf8f6;box-shadow:0 0 0 2px #16a6a11c}
+.mode .emoji{font-size:20px;float:right}
+.upload{min-height:260px;height:auto;padding:10px;border:2px dashed #b8d1d3;border-radius:16px;background:#f7fbfa;display:grid;place-items:center;overflow:hidden;position:relative;text-align:center}
+.upload.has-image{display:flex;justify-content:center;align-items:center}
+.upload img{max-width:100%;max-height:460px;width:auto;height:auto;object-fit:contain;background:#eaf1f1;border-radius:12px;display:none}
+.upload.has-image img{display:block}
+.upload-copy{padding:18px}.upload-copy .icon{font-size:35px}.upload-copy b{display:block;margin:5px 0}.upload-copy small{color:var(--muted)}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.btn{border:0;border-radius:12px;padding:13px 12px;font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.btn-main{background:var(--navy);color:white;width:100%;font-size:16px;padding:15px}
+.btn-soft{background:#eaf4f4;color:var(--navy)}
+.btn-ghost{background:#fff;color:var(--navy);border:1.5px solid #c9dbdc}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+input[type=file]{display:none}
+.gps{padding:11px 13px;background:#f5f8f8;border-radius:11px;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gps button{border:0;color:var(--blue);background:none;font-weight:700;cursor:pointer;white-space:nowrap}
+.note{font-size:12px;color:var(--muted);margin:8px 2px 15px}
+.notice{margin-top:15px;padding:12px;border-radius:10px;background:#fff7e8;color:#74541e;font-size:13px;display:none;white-space:pre-wrap}
+.result{display:none;margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.result-head{padding:15px 16px;background:#eaf8f6}.result-head small{color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.result h2{margin:3px 0;font-size:22px;color:var(--navy)}.result-body{padding:15px 16px}.result-body p{margin:0 0 13px}.result-body p:last-child{margin:0}.result-body b{color:var(--navy)}
+.question{padding:13px 16px;background:var(--sand);font-weight:700;color:#705c38}
+.teacher-box{padding:14px 16px;background:#f3f9fb;border-top:1px solid var(--line)}
+.teacher-box small{display:block;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.teacher-box p{margin:0 0 10px;font-size:14px}
+.agree-row{display:flex;flex-wrap:wrap;gap:8px}
+.agree-btn{border:1.5px solid #b8d1d3;background:#fff;color:var(--navy);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.agree-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.student-work{display:none;margin-top:18px;padding:17px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.student-work h2{margin:0 0 12px;color:var(--navy);font-size:21px}.student-work h3{margin:19px 0 8px;color:var(--navy);font-size:18px}
+.field{margin:13px 0}.field label{display:block;margin:0 0 6px;font-weight:700;color:var(--navy)}
+.field input,.field textarea{display:block;width:100%;border:1px solid #cbdcde;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font:16px/1.5 'Segoe UI',Arial,sans-serif}
+.field textarea{min-height:82px;resize:vertical}.field .answer-box{min-height:100px;background:#fffefa}
+.print-value{display:none}
+.work-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.work-actions .btn-ghost{grid-column:1 / -1}
+.loading{display:none;text-align:center;color:var(--blue);font-weight:700;padding:16px}
+.footer{border-top:1px solid var(--line);padding:14px 20px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:440px){.content{padding:18px 15px 25px}.hero{padding:23px 18px}.mode{padding:11px}.buttons,.work-actions{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff;color:#111;orphans:3;widows:3}
+  .app{max-width:none;min-height:0;box-shadow:none}
+  .hero,.modes,.gps,.note,.buttons,.loading,.notice,.footer,.step-label,.work-actions,.agree-row,.field input,.field textarea{display:none!important}
+  .content{padding:0}
+  .upload{height:auto;min-height:0;display:block;border:0;border-radius:0;background:#fff;margin:12px 0;overflow:visible;break-inside:avoid;page-break-inside:avoid}
+  .upload img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:9in;object-fit:contain;margin:auto;background:#fff}
+  .upload-copy{display:none!important}
+  .result,.student-work{display:block!important;border:1px solid #aaa;border-radius:0;overflow:visible;break-inside:auto;margin:12px 0;padding:0}
+  .result-head,.result-body,.question,.teacher-box,.student-work{color:#111;background:#fff}
+  .student-work{padding:14px}
+  .result h2,.student-work h2,.student-work h3,.result-body b,.field label{color:#111}
+  .field{break-inside:avoid;page-break-inside:avoid;margin:10px 0}
+  .print-value{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border-bottom:1px solid #aaa;padding:6px 0 8px;color:#111;background:#fff;min-height:28px;font:15px/1.55 'Segoe UI',Arial,sans-serif}
+  @page{size:A4;margin:15mm}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="eyebrow">Πολιτισμός · Θάλασσα · Τεχνολογία</div><h1>Ocean Explorer</h1><p>Μια αποστολή ανακάλυψης: παρατήρησε, φωτογράφισε και σύνδεσε όσα βλέπεις με τις ιστορίες της θάλασσας.</p></header>
+<section class="content">
+<p class="step-label">1 · Διάλεξε την αποστολή σου</p>
+<div class="modes">
+  <button type="button" class="mode active" id="mode-life" onclick="setMode('life')"><span class="emoji">🐠</span><strong>Θαλάσσια ζωή</strong><span>Είδη και οικοσυστήματα</span></button>
+  <button type="button" class="mode" id="mode-heritage" onclick="setMode('heritage')"><span class="emoji">🏛️</span><strong>Μνημεία &amp; διαδρομές</strong><span>Ναυτική ιστορία και πολιτισμός</span></button>
+</div>
+<p class="step-label">2 · Πρόσθεσε μια φωτογραφία</p>
+<div class="upload" id="upload">
+  <div class="upload-copy" id="upload-copy"><div class="icon">📷</div><b>Η εικόνα της εξερεύνησής σου</b><small>Τράβηξε φωτογραφία ή διάλεξε μία από τη συσκευή</small></div>
+  <img id="preview" alt="Ολόκληρη η φωτογραφία της εξερεύνησης">
+</div>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<div class="buttons">
+  <button type="button" class="btn btn-soft" onclick="document.getElementById('photo').click()">📷 Φωτογράφισε / επίλεξε</button>
+  <button type="button" class="btn btn-soft" onclick="getGPS()">📍 Προσθήκη τοποθεσίας</button>
+</div>
+<div class="gps" id="gps"><span>Τοποθεσία: δεν προστέθηκε</span><button type="button" onclick="getGPS()">Προσθήκη GPS</button></div>
+<p class="note">Η τοποθεσία είναι προαιρετική. Σε εσωτερικούς χώρους μπορεί να μην είναι διαθέσιμη.</p>
+<button type="button" class="btn btn-main" id="analyze" disabled onclick="sendData()">Ξεκίνα την ανακάλυψη →</button>
+<div class="loading" id="loading">⏳ Ετοιμάζουμε την αποστολή σου…</div>
+<div class="notice" id="notice" role="status"></div>
+<section class="result" id="result">
+  <div class="result-head"><small>Κάρτα ανακάλυψης</small><h2 id="res-title"></h2></div>
+  <div class="result-body">
+    <p><b>Κατηγορία</b><br><span id="res-cat"></span></p>
+    <p><b>Τι παρατηρούμε</b><br><span id="res-details"></span></p>
+    <p><b>Η σύνδεση με τη θάλασσα και την ιστορία</b><br><span id="res-connection"></span></p>
+  </div>
+  <div class="question" id="res-question"></div>
+  <div class="teacher-box">
+    <small>Ενδεικτική απάντηση / καθοδήγηση καθηγητή</small>
+    <p id="teacher-answer">Συνδέστε όσα βλέπετε με την εποχή, τη λειτουργία του αντικειμένου/είδους και αν πρόκειται για αυθεντικό ιστορικό τεκμήριο ή σύγχρονη αναφορά.</p>
+    <div class="agree-row" id="agree-row">
+      <button type="button" class="agree-btn" onclick="setAgreement(this,'Συμφωνώ')">👍 Συμφωνώ</button>
+      <button type="button" class="agree-btn" onclick="setAgreement(this,'Συμφωνώ εν μέρει')">🤔 Συμφωνώ εν μέρει</button>
+      <button type="button" class="agree-btn" onclick="setAgreement(this,'Διαφωνώ / Θέλει έλεγχο')">⚠️ Διαφωνώ / Θέλει έλεγχο</button>
+    </div>
+  </div>
+</section>
+<section class="student-work" id="student-work">
+  <h2>Η δική μας απάντηση</h2>
+  <div class="field"><label for="ai-answer">Πριν από το φύλλο εργασίας, γράψτε την απάντησή σας στην ερευνητική ερώτηση</label><textarea class="answer-box" id="ai-answer" placeholder="Γράψτε εδώ την απάντησή σας…"></textarea><div class="print-value" data-for="ai-answer"></div></div>
+  <h3>Φύλλο εργασίας</h3>
+  <div class="field"><label for="team">Όνομα μαθητή/τριας ή ομάδας</label><input id="team" type="text" maxlength="120" placeholder="Προαιρετικά"><div class="print-value" data-for="team"></div></div>
+  <div class="field"><label for="observed">Τι παρατηρήσαμε;</label><textarea id="observed" placeholder="Γράψτε τις παρατηρήσεις σας…"></textarea><div class="print-value" data-for="observed"></div></div>
+  <div class="field"><label for="verified">Τι επιβεβαιώσαμε από άλλη πηγή;</label><textarea id="verified" placeholder="Γράψτε τι διασταυρώσατε…"></textarea><div class="print-value" data-for="verified"></div></div>
+  <div class="field"><label for="conclusion">Ποιο είναι το συμπέρασμά μας;</label><textarea id="conclusion" placeholder="Γράψτε το συμπέρασμά σας…"></textarea><div class="print-value" data-for="conclusion"></div></div>
+  <div class="field"><label for="research-question">Ποια απορία θέλουμε να διερευνήσουμε;</label><textarea id="research-question" placeholder="Γράψτε μια νέα απορία…"></textarea><div class="print-value" data-for="research-question"></div></div>
+  <div class="work-actions">
+    <button class="btn btn-soft" type="button" onclick="printReport()">🖨️ Αποθήκευση / εκτύπωση PDF</button>
+    <button class="btn btn-main" id="emailButton" type="button" onclick="sendEmail()">✉️ Αποστολή στον/στην εκπαιδευτικό</button>
+    <button class="btn btn-ghost" type="button" onclick="resetEntry()">🔄 Νέα καταγραφή / Καθαρισμός</button>
+  </div>
+  <div class="notice" id="emailStatus" role="status"></div>
+</section>
+</section>
+<footer class="footer">Ocean Explorer AI · Μαθαίνουμε εξερευνώντας, με περιέργεια και σεβασμό στη θάλασσα.</footer>
+</main>
+<script>
+const ANALYZE_URL='https://ocean-explorer-api-rdsq.onrender.com/api/analyze';
+const EMAIL_API_URL='https://ocean-explorer-api-rdsq.onrender.com/api/send-email';
+const FALLBACK_EMAIL='maryann.stamatiou@gmail.com';
+let mode='life',file=null,coords=null,agreement='';
+const photo=document.getElementById('photo');
+
+function syncPrintValues(){
+  document.querySelectorAll('.print-value').forEach(el=>{
+    const src=document.getElementById(el.dataset.for);
+    const val=src?(src.value||'').trim():'';
+    el.textContent=val||'—';
+  });
+}
+function printReport(){syncPrintValues();window.print()}
+window.addEventListener('beforeprint',syncPrintValues);
+
+function setMode(next){mode=next;document.getElementById('mode-life').classList.toggle('active',mode==='life');document.getElementById('mode-heritage').classList.toggle('active',mode==='heritage')}
+function setAgreement(btn,val){agreement=agreement===val?'':val;document.querySelectorAll('#agree-row .agree-btn').forEach(b=>b.classList.remove('active'));if(agreement)btn.classList.add('active')}
+
+photo.addEventListener('change',e=>{
+  file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  const img=document.getElementById('preview');
+  img.src=URL.createObjectURL(file);
+  img.style.display='block';
+  document.getElementById('upload').classList.add('has-image');
+  document.getElementById('upload-copy').style.display='none';
+  document.getElementById('analyze').disabled=false;
+  document.getElementById('notice').style.display='none';
+});
+
+function getGPS(){
+  const el=document.getElementById('gps');
+  if(!navigator.geolocation){el.querySelector('span').textContent='Η συσκευή δεν υποστηρίζει τοποθεσία.';return}
+  el.querySelector('span').textContent='Αναζήτηση τοποθεσίας…';
+  navigator.geolocation.getCurrentPosition(
+    p=>{coords={lat:p.coords.latitude.toFixed(5),lng:p.coords.longitude.toFixed(5)};el.querySelector('span').textContent=`Τοποθεσία: ${coords.lat}, ${coords.lng}`},
+    ()=>{el.querySelector('span').textContent='Δεν βρέθηκε τοποθεσία — μπορείς να συνεχίσεις χωρίς GPS.'},
+    {enableHighAccuracy:true,timeout:10000}
+  );
+}
+
+function resetEntry(){
+  file=null;coords=null;agreement='';photo.value='';
+  const img=document.getElementById('preview');
+  img.removeAttribute('src');img.style.display='none';
+  document.getElementById('upload').classList.remove('has-image');
+  document.getElementById('upload-copy').style.display='block';
+  document.getElementById('analyze').disabled=true;
+  document.getElementById('gps').querySelector('span').textContent='Τοποθεσία: δεν προστέθηκε';
+  document.getElementById('notice').style.display='none';
+  document.getElementById('emailStatus').style.display='none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('student-work').style.display='none';
+  ['ai-answer','team','observed','verified','conclusion','research-question'].forEach(id=>{document.getElementById(id).value=''});
+  document.querySelectorAll('#agree-row .agree-btn').forEach(b=>b.classList.remove('active'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function sendData(){
+  if(!file)return;
+  const loading=document.getElementById('loading'),notice=document.getElementById('notice'),result=document.getElementById('result');
+  loading.style.display='block';notice.style.display='none';result.style.display='none';document.getElementById('student-work').style.display='none';
+  const data=new FormData();
+  data.append('image',file);
+  data.append('mode',mode==='life'?'ocean_aquarium':'ocean_explorer');
+  if(coords){data.append('lat',coords.lat);data.append('lng',coords.lng)}
+  try{
+    const response=await fetch(ANALYZE_URL,{method:'POST',body:data});
+    if(!response.ok)throw new Error('Server error');
+    const d=await response.json();
+    document.getElementById('res-title').textContent=d.title||'Η ανακάλυψή σου';
+    document.getElementById('res-cat').textContent=d.category||'—';
+    document.getElementById('res-details').textContent=d.details||'—';
+    document.getElementById('res-connection').textContent=d.ocean_connection||'—';
+    document.getElementById('res-question').textContent=d.question||'Τι άλλο θα ήθελες να μάθεις γι’ αυτό;';
+    document.getElementById('teacher-answer').textContent=d.teacher_answer||d.guidance||(mode==='life'?'Ελέγξτε το φυσικό περιβάλλον και αν πρόκειται για ενδημικό ή εισβλητικό είδος.':'Ξεχωρίστε αν είναι αυθεντικό ιστορικό μνημείο ή σύγχρονη κατασκευή με ναυτικό συμβολισμό.');
+    result.style.display='block';
+    document.getElementById('student-work').style.display='block';
+  }catch(e){
+    notice.textContent='Η ανάλυση χρειάζεται ενεργή σύνδεση με τον διακομιστή AI (/api/analyze). Η φωτογραφία δεν αναλύθηκε.';
+    notice.style.display='block';
+  }finally{
+    loading.style.display='none';
+  }
+}
+
+function readCompressedPhoto(photoFile,maxDim=1280,quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(photoFile);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let {width,height}=img;
+      if(width>maxDim||height>maxDim){
+        const scale=maxDim/Math.max(width,height);
+        width=Math.round(width*scale);
+        height=Math.round(height*scale);
+      }
+      const canvas=document.createElement('canvas');
+      canvas.width=width;canvas.height=height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,width,height);
+      const dataUrl=canvas.toDataURL('image/jpeg',quality);
+      resolve({base64:dataUrl.slice(dataUrl.indexOf(',')+1),mimeType:'image/jpeg'});
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Δεν ήταν δυνατή η ανάγνωση της φωτογραφίας.'))};
+    img.src=url;
+  });
+}
+
+async function sendEmail(){
+  const status=document.getElementById('emailStatus'),button=document.getElementById('emailButton');
+  if(!file){status.textContent='Πρώτα πρόσθεσε φωτογραφία και ολοκλήρωσε την ανάλυση.';status.style.display='block';return}
+  button.disabled=true;
+  status.textContent='⏳ Αποστέλλουμε την κάρτα, τις απαντήσεις και τη φωτογραφία…';
+  status.style.display='block';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),60000);
+  try{
+    const compressed=await readCompressedPhoto(file);
+    if(compressed.base64.length>5*1024*1024)throw new Error('Η φωτογραφία είναι πολύ μεγάλη.');
+    const payload={
+      imageBase64:compressed.base64,
+      imageMimeType:compressed.mimeType,
+      title:document.getElementById('res-title').textContent,
+      team:document.getElementById('team').value,
+      category:document.getElementById('res-cat').textContent,
+      details:document.getElementById('res-details').textContent,
+      connection:document.getElementById('res-connection').textContent,
+      location:coords?`${coords.lat}, ${coords.lng}`:'',
+      aiQuestion:document.getElementById('res-question').textContent,
+      teacherAnswer:document.getElementById('teacher-answer').textContent,
+      agreement,
+      aiAnswer:document.getElementById('ai-answer').value,
+      observed:document.getElementById('observed').value,
+      verified:document.getElementById('verified').value,
+      conclusion:document.getElementById('conclusion').value,
+      researchQuestion:document.getElementById('research-question').value
+    };
+    const response=await fetch(EMAIL_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload}),signal:controller.signal});
+    let data={};
+    try{data=await response.json()}catch(_){throw new Error('Ο διακομιστής επέστρεψε μη αναμενόμενη απάντηση.')}
+    if(!response.ok||!data.ok)throw new Error(data.error||data.message||'Δεν ήταν δυνατή η αποστολή του email.');
+    status.textContent='✅ '+(data.message||'Η κάρτα, οι απαντήσεις και η φωτογραφία στάλθηκαν.');
+  }catch(err){
+    const msg=err.name==='AbortError'?'Έληξε ο χρόνος αναμονής από τον διακομιστή.':(err.message||'Δοκίμασε ξανά.');
+    const body=encodeURIComponent([
+      `Τίτλος: ${document.getElementById('res-title').textContent}`,
+      `Ομάδα: ${document.getElementById('team').value || '—'}`,
+      `Συμφωνία: ${agreement || '—'}`,
+      `Απάντηση: ${document.getElementById('ai-answer').value || '—'}`,
+      `Παρατηρήσεις: ${document.getElementById('observed').value || '—'}`
+    ].join('\n'));
+    status.innerHTML=`Η αυτόματη αποστολή απέτυχε: ${msg}<br><a href="mailto:${FALLBACK_EMAIL}?subject=${encodeURIComponent('Ocean Explorer')}&body=${body}">Άνοιγμα email (${FALLBACK_EMAIL})</a>`;
+  }finally{
+    clearTimeout(timer);
+    status.style.display='block';
+    button.disabled=false;
+  }
+}
+</script>
+</body>
+</html>
